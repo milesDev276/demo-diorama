@@ -940,6 +940,12 @@ node scripts/capture-template.mjs [--hero]
 
 ## 7. Next
 
+**Stage 27 in progress (2026-12-14): backend foundation in its own folder.**
+The user resumed the backend: it lives in the sibling folder
+`D:\diorama-api`, its own git repository. Plan, settled questions and the
+exact state of the work: [Stage-27-Implementation.md](Stage-27-Implementation.md)
+§7 (handoff). Start there.
+
 The roadmap's seven stages and Stages 8 to 26 are implemented; Stage 26 is
 on its branch, not merged yet.
 
