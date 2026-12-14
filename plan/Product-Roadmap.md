@@ -76,20 +76,21 @@ service).
 
 ## 2. Architecture Decisions
 
-### A1 — One repository, npm workspaces
+### A1 — Two repositories, side by side
 
-```text
-/            the Next.js web app (unchanged location)
-/server      the Node.js API (its own package.json, own build)
-/shared      scene types, the scene validator and upgrades, API types
-```
+**Replaced (2026-12-14, Stage 27):** the plan was one repository with npm
+workspaces (`/server`, `/shared`). The user chose a backend in its own
+folder and repository: **`D:\diorama-api`**, GitHub `diorama-api`
+(private), next to this one. See
+[Stage-27-Implementation.md](Stage-27-Implementation.md) D1.
 
-* The web app stays at the root: moving it into `apps/web` would touch
-  every path for no product value (CLAUDE.md Rule 3).
-* `shared/` exists because the server must validate and upgrade scene
-  files exactly as the client does. `diorama.types.ts`'s scene types,
-  `sceneValidator.ts` and the upgrades in `sceneSerializer.ts` move there;
-  the web app imports them from `shared/`. Nothing else moves.
+* The two talk only over HTTP; neither imports the other's files.
+* No `shared/` package. The client stays the only place that *repairs* a
+  scene; the server checks only the file's envelope (version, size, object
+  count, not a kit), with the starters exported from the app as its test
+  fixtures (Stage 27 D3).
+* A stage that raises the web app's `SCENE_FILE_VERSION` raises the
+  server's `SCENE_FILE_VERSION_MAX` and refreshes those fixtures.
 
 ### A2 — Server stack
 
@@ -176,27 +177,28 @@ User kits stay local until a stage asks for them in the cloud.
 
 ## 3. Stages
 
-> **Backend stages paused (user decision, 2026-11-02).** After asking for
-> the backend to live in its own repository (2026-10-20), the user chose to
-> keep improving the UI first. The number 18 went to a UI stage, **Stage 18
-> — Editor layout** ([Stage-18-Implementation.md](Stage-18-Implementation.md),
-> done 2026-11-07). The backend stages below (18–23 in this table) keep
-> their content and order, and are renumbered when they resume; the
-> backend will be a separate repository the user creates.
+> **Backend stages paused (user decision, 2026-11-02), resumed
+> (2026-12-14).** After asking for the backend to live in its own
+> repository (2026-10-20), the user chose to keep improving the UI first;
+> Stages 18 to 26 went to UI and print stages. The backend resumed as
+> **Stage 27** in its own repository (A1), and its stages were renumbered:
 
-| Stage | Name | Phase | Backend? |
-|---|---|---|---|
-| 17 | App shell and My Dioramas | 6 (local part) | No |
-| 18 | Backend foundation | 6 | Yes |
-| 19 | Accounts | 6 | Yes |
-| 20 | Cloud save | 6 | Yes |
-| 21 | Publish and share | 7 | Yes |
-| 22 | Explore, likes, remix, profiles | 7 | Yes |
-| 23 | Comments and moderation | 7 | Yes |
-| 24 | Print export: one piece | Print | No |
-| 25 | Print kit: parts and assembly | Print | No |
-| 26 | Print color and decals | Print | No |
-| 27 | Production and launch | — | Yes |
+| Stage | Name | Phase | Backend? | Was |
+|---|---|---|---|---|
+| 17 | App shell and My Dioramas | 6 (local part) | No | 17 |
+| 26 | Print export: one piece | Print | No | 24 |
+| 27 | Backend foundation | 6 | Yes | 18 |
+| 28 | Accounts | 6 | Yes | 19 |
+| 29 | Cloud save | 6 | Yes | 20 |
+| 30 | Publish and share | 7 | Yes | 21 |
+| 31 | Explore, likes, remix, profiles | 7 | Yes | 22 |
+| 32 | Comments and moderation | 7 | Yes | 23 |
+| later | Print kit: parts and assembly | Print | No | 25 |
+| later | Print color and decals | Print | No | 26 |
+| last | Production and launch | — | Yes | 27 |
+
+The stage headings below keep their old numbers (written 2026-10-17); the
+table above is the current numbering.
 
 > **Print export moved ahead (user decision, 2026-12-14).** The first print
 > stage below ("Print export: one piece", 24 in this table) became **Stage
@@ -205,8 +207,9 @@ User kits stay local until a stage asks for them in the cloud.
 > resin dear) instead of resin at 1:150. The kit and the color stages keep
 > their content and are renumbered when they start.
 
-The print stages need no backend and could move earlier if the user asks;
-they come after Stage 23 because the user chose backend first. They come
+The print stages need no backend and could move earlier if the user asks
+(the first one did, as Stage 26); the kit and color stages wait until after
+the community stages (32) because the user chose backend first. They come
 before launch so that the public product ships with print export, which is
 what sets it apart.
 
@@ -230,8 +233,10 @@ chosen (open question 1 of that plan).
 
 ### Stage 18 — Backend foundation
 
-**Status:** paused (2026-11-02); renumbered when it resumes. Planned for a
-separate backend repository rather than npm workspaces in this one.
+**Status:** done as **Stage 27** (2026-12-14) in the separate repository
+`diorama-api`; see [Stage-27-Implementation.md](Stage-27-Implementation.md).
+No `shared/` package (A1); the bullets below are the original 2026-10-17
+plan.
 
 * npm workspaces; `shared/` with the scene types, validator and upgrades
   (A1); the web app imports them from there with no change in behavior.
@@ -440,8 +445,9 @@ shop with a noren, with two editable signs and no new starter
 3. **Sign-in methods:** **email + password now, Google added at
    launch**; Google from Stage 19; email only.
 4. **Local database:** **PostgreSQL in Docker Compose**; a local install.
-5. **Repository:** **one repo with npm workspaces (A1)**; a separate repo
-   for the server.
+5. **Repository:** one repo with npm workspaces; a separate repo for the
+   server — *settled 2026-12-14: a separate repository, `diorama-api`
+   (A1).*
 6. **Editor without an account:** **yes, local as today; an account only
    to save to the cloud, publish, like or comment**; or sign-in required.
 7. **Comments at launch:** **yes, with reporting and moderation

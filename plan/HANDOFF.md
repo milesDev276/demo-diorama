@@ -1,4 +1,4 @@
-# Handoff — Hero Diorama Work (as of 2026-12-14, after Stage 26)
+# Handoff — Hero Diorama Work (as of 2026-12-14, after Stage 27)
 
 Read this first when picking up the work. It summarizes where things
 stand, what was decided and why, how to run and verify things, and what
@@ -38,20 +38,22 @@ comes next. Details live in the linked plan files.
 | Stage 23: coming back (thumbnails that wait for models and frame the whole diorama; Continue and your dioramas on the home page) | Done | `main` (PR #26) |
 | Stage 24: more buildings (workshop, old shop, Apartment Block 4F and Narrow Building 4F presets, the Old Shopping Street starter) | Done | `main` (PR #27) |
 | Stage 25: more buildings, part two (garage house, coin laundry, machiya shop) | Done | `main` (PR #28) |
-| Stage 26: print export, one piece (Blender print models, the Print file dialog, STL and 3MF) | Implemented; PR open | branch `stage26-print-export` |
+| Stage 26: print export, one piece (Blender print models, the Print file dialog, STL and 3MF) | Done | `main` (PR #29) |
+| Stage 27: backend foundation in its own repository (Fastify, PostgreSQL in Docker, Drizzle, tests, CI) | Done | code: `D:\diorama-api` (GitHub `diorama-api`, `main`); docs: `main` (PR #30) |
 
 Stage 7 was the last stage of the original roadmap; Stages 8 to 16 were added
 at the user's request. Stage 17 followed
 [Product-Roadmap.md](Product-Roadmap.md). The roadmap's backend stages are
 paused (2026-11-02, §7), so Stage 18 is a UI stage: the editor layout.
 
-**`main` holds Stages 0-25** (last merge: PR #28, `e542286`). Stage 26 is on
-`stage26-print-export`.
+**`main` holds Stages 0-27** (last merge: PR #30, Stage 27's docs); Stage
+27's code is in the separate repository `D:\diorama-api`.
 
-**Immediate next action:** review and merge Stage 26's PR (§8). The
-GitHub CLI is installed at `C:\Program Files\GitHub CLI\gh.exe` but is not
-on the Bash PATH: call it by its full path. Then ask the user for the next
-UI stage (§7).
+**Immediate next action:** ask the user for the next stage (§7). The GitHub CLI is installed at `C:\Program Files\GitHub CLI\gh.exe`
+is not on the Bash PATH: call it by its full path; if `git push` hangs
+(a sign-in prompt), push with
+`-c credential.helper= -c "credential.helper=!'/c/Program Files/GitHub CLI/gh.exe' auth git-credential"`.
+Stage 28, accounts, is next on the backend track.
 One branch per stage; cut the next branch from an up-to-date `main`
 (`git fetch`, then fast-forward).
 (For Stages 6 to 14 the user handed every decision
@@ -940,8 +942,19 @@ node scripts/capture-template.mjs [--hero]
 
 ## 7. Next
 
-The roadmap's seven stages and Stages 8 to 26 are implemented; Stage 26 is
-on its branch, not merged yet.
+**Backend resumed (user decision, 2026-12-14): Stage 27 done.** The API
+lives in the sibling folder `D:\diorama-api`, its own git repository and
+private GitHub repository `diorama-api`: Fastify 5, PostgreSQL 16 in
+Docker Compose (port 5433), Drizzle migrations, Vitest, GitHub Actions CI;
+it answers `GET /health` and checks a scene file's envelope. How to run
+both, results and deviations:
+[Stage-27-Implementation.md](Stage-27-Implementation.md) §7. The backend
+stages were renumbered (Product-Roadmap.md §3): **next on that track is
+Stage 28, accounts** — its plan decides the `users` table and sessions,
+and makes the web app's first API call. Ask the user before starting it.
+Docker Desktop must be running for `npm run db:up` and the database tests.
+
+The roadmap's seven stages and Stages 8 to 27 are implemented.
 
 **Print first (user decision, 2026-12-14):** after Stage 25 the user felt
 the work had become a loop of adding assets and asked for a step up. Of
@@ -966,7 +979,7 @@ a test print).
 creates), the user chose to keep improving the UI. Asked which part
 first, they picked the editor layout (Stage 18). Don't restart backend
 work unless asked. Product-Roadmap.md §3 keeps the backend stages; they
-are renumbered when they resume.
+were renumbered when they resumed (Stage 27, 2026-12-14).
 
 * **UI candidates still open:** a fuller home landing (recent dioramas are
   Stage 23); outfit colors for figures and more editable signs (out
