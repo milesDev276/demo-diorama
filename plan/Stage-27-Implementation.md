@@ -278,12 +278,12 @@ The user asked to continue in another session. Where things stand:
 
 ### Not finished
 
-1. **Database tests** (`test/migrations.test.ts`): not yet passed. Docker
-   Desktop had to be started; the first `initdb` was slow and the
-   healthcheck passed during init, so `db:migrate` hit "the database system
-   is shutting down". Fixed in `docker-compose.yml` (`pg_isready -h
-   127.0.0.1`, `start_period: 180s`). Re-run: `npm run db:up`,
-   `npm run db:migrate`, `npm test`.
+1. ~~Database tests~~ **done:** after the `docker-compose.yml` fix
+   (`pg_isready -h 127.0.0.1`, `start_period: 180s`; the first `initdb` was
+   slow and the old healthcheck passed during init), `npm run db:up`,
+   `npm run db:migrate` ("Migrations applied.") and `npm test` pass:
+   **5 files, 39 / 39 tests**. Docker Desktop must be running (start it if
+   `docker info` fails).
 2. **Not written yet:** `.github/workflows/ci.yml` (lint, typecheck, test
    with a `postgres:16-alpine` service on 5433 creating `diorama_test`,
    build), `README.md` (how to run), the check that `tsx watch
