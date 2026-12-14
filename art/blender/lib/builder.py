@@ -88,10 +88,23 @@ def arc_points(center: Vec3, radius: float, start_deg: float, end_deg: float, ax
     return pts
 
 
+# Print models (plan/Stage-26-Implementation.md D2). A rod — a cylinder or
+# tube at least PRINT_ROD_LENGTH long — thinner than PRINT_MIN across is made
+# PRINT_MIN across: 1.25 mm at 1:120, the smallest rod an FDM printer with a
+# 0.4 mm nozzle builds reliably. Shorter parts are details on something
+# else and are left as they are.
+PRINT_MIN = 0.15
+PRINT_ROD_LENGTH = 0.45
+
+
 class MeshBuilder:
-    def __init__(self, name: str, palette: dict[str, Rgb]):
+    def __init__(self, name: str, palette: dict[str, Rgb], *, print_mode: bool = False):
         self.name = name
         self.palette = palette
+        # In print mode: no glass, no parts marked printable=False, rods thickened.
+        self.print_mode = print_mode
+        # What print mode did to each part, for the audit report (build.py --print).
+        self.print_log: list[dict] = []
         self.bm = bmesh.new()
         self._paint_layer = self.bm.faces.layers.int.new("paint")
         self._uv_layer = None
@@ -119,10 +132,17 @@ class MeshBuilder:
         rotation: Vec3 | None = None,
         print: str | None = None,
         print_dir: str = "-y",
+        printable: bool = True,
     ) -> None:
         """Box around `center`, rotated about it. `cuts` subdivides the faces so
         baked AO has vertices to land on. `print` maps the face pointing along
-        `print_dir` (before rotation) onto that atlas cell."""
+        `print_dir` (before rotation) onto that atlas cell. In print mode a
+        box is left as it is: a thin box is a detail on a wall, and making it
+        PRINT_MIN thick would bloat every facade."""
+        if self._skip_in_print("box", printable, material, min(size)):
+            return
+        if self.print_mode and min(size) < PRINT_MIN:
+            self._log("box", min(size), "thin")
         before = set(self.bm.faces)
         matrix = Matrix.Translation(center) @ _rotation(rotation) @ Matrix.Diagonal((*size, 1.0))
         verts = bmesh.ops.create_cube(self.bm, size=1.0, matrix=matrix)["verts"]
@@ -147,9 +167,19 @@ class MeshBuilder:
         material: str = "base",
         radius_top: float | None = None,
         axis: str = "z",
+        printable: bool = True,
     ) -> None:
         """Cylinder (or frustum, with `radius_top`) rising from `base` (the
         center of its bottom cap) along +`axis`. Smooth sides, flat caps."""
+        top = radius if radius_top is None else radius_top
+        if self._skip_in_print("cylinder", printable, material, 2 * min(radius, top)):
+            return
+        if self.print_mode and 2 * min(radius, top) < PRINT_MIN:
+            if height >= PRINT_ROD_LENGTH:
+                self._log("cylinder", 2 * min(radius, top), "thickened")
+                radius, radius_top = max(radius, PRINT_MIN / 2), max(top, PRINT_MIN / 2)
+            else:
+                self._log("cylinder", 2 * min(radius, top), "thin")
         before = set(self.bm.faces)
         direction = _AXES[axis]
         matrix = Matrix.Translation(Vector(base) + direction * height / 2) @ _z_to(axis)
@@ -178,8 +208,13 @@ class MeshBuilder:
         shade: float = 1.0,
         subdivisions: int = 2,
         material: str = "base",
+        printable: bool = True,
     ) -> None:
         """Smooth-shaded icosphere around `center`."""
+        if self._skip_in_print("sphere", printable, material, 2 * radius):
+            return
+        if self.print_mode and 2 * radius < PRINT_MIN:
+            self._log("sphere", 2 * radius, "thin")
         before = set(self.bm.faces)
         bmesh.ops.create_icosphere(
             self.bm, subdivisions=subdivisions, radius=radius, matrix=Matrix.Translation(center)
@@ -200,10 +235,15 @@ class MeshBuilder:
         seed: str | int = 0,
         smooth: bool = True,
         material: str = "base",
+        printable: bool = True,
     ) -> None:
         """Ellipsoid with coherent-noise displacement, for canopy clumps, heads
         and hair. `roughness` is the displacement as a fraction of each radius;
         `bumps` adds a finer octave (4× the frequency) for a foam-like surface."""
+        if self._skip_in_print("blob", printable, material, 2 * min(radii)):
+            return
+        if self.print_mode and 2 * min(radii) < PRINT_MIN:
+            self._log("blob", 2 * min(radii), "thin")
         before = set(self.bm.faces)
         verts = bmesh.ops.create_icosphere(self.bm, subdivisions=subdivisions, radius=1.0)["verts"]
         rng = random.Random(str(seed))
@@ -229,6 +269,7 @@ class MeshBuilder:
         caps: bool = True,
         smooth: bool = True,
         material: str = "base",
+        printable: bool = True,
     ) -> None:
         """Swept tube along a polyline, for branches, frames, pipes and limbs.
 
@@ -241,6 +282,21 @@ class MeshBuilder:
         radii = radius if isinstance(radius, list) else [radius] * n
         if len(radii) != n or n < 2:
             raise ValueError("tube needs ≥ 2 points and one radius per point")
+
+        across = 2 * min(radii) * min(section)
+        if self._skip_in_print("tube", printable, material, across):
+            return
+        if self.print_mode:
+            caps = True  # an open end is a hole a printer cannot close
+        if self.print_mode and across < PRINT_MIN:
+            length = sum((pts[i + 1] - pts[i]).length for i in range(n - 1)) + ((pts[0] - pts[-1]).length if closed else 0)
+            if length >= PRINT_ROD_LENGTH:
+                self._log("tube", across, "thickened")
+                radii = [max(r, PRINT_MIN / 2) for r in radii]
+                r_min = min(radii)
+                section = (max(section[0], PRINT_MIN / 2 / r_min), max(section[1], PRINT_MIN / 2 / r_min))
+            else:
+                self._log("tube", across, "thin")
 
         tangents = []
         for i in range(n):
@@ -306,12 +362,17 @@ class MeshBuilder:
         material: str = "base",
         print: str | None = None,
         print_dir: str = "-y",
+        printable: bool = True,
     ) -> None:
         """A 2D outline extruded `depth` along `axis`, centered on `center`.
 
         Profile coordinates are the two remaining axes in order: (y, z) for x,
         (x, z) for y, (x, y) for z — e.g. a car's side outline as (length,
         height) extruded across its width."""
+        if self._skip_in_print("extrude", printable, material, depth):
+            return
+        if self.print_mode and depth < PRINT_MIN:
+            self._log("extrude", depth, "thin")
         before = set(self.bm.faces)
         c = Vector(center)
         plane = {"x": (1, 2), "y": (0, 2), "z": (0, 1)}[axis]
@@ -347,12 +408,15 @@ class MeshBuilder:
         shade: float = 1.0,
         material: str = "base",
         orient: bool = True,
+        printable: bool = True,
     ) -> None:
         """A closed polyhedron from its corners and its faces (corner indices),
         for shapes a box or an extrusion cannot make, such as a hipped roof.
         Face windings are made consistent and outward; with `orient` off they
         are kept as given (counter-clockwise seen from the front), for open
         surfaces such as an umbrella canopy."""
+        if self._skip_in_print("solid", printable, material, 0.0):
+            return
         before = set(self.bm.faces)
         verts = [self.bm.verts.new(c) for c in corners]
         for face in faces:
@@ -360,6 +424,20 @@ class MeshBuilder:
         if orient:
             bmesh.ops.recalc_face_normals(self.bm, faces=self._new_faces(before))
         self._paint(self._new_faces(before), self.color(color, shade), material, smooth=False)
+
+    # ── Print mode ──────────────────────────────────────────────────────
+
+    def _skip_in_print(self, kind: str, printable: bool, material: str, size: float) -> bool:
+        """True if print mode leaves this part out (glass, or marked unprintable)."""
+        if not self.print_mode:
+            return False
+        if material == "glass" or not printable:
+            self._log(kind, size, "dropped")
+            return True
+        return False
+
+    def _log(self, kind: str, size: float, action: str) -> None:
+        self.print_log.append({"kind": kind, "size": round(size, 4), "action": action})
 
     # ── Output ──────────────────────────────────────────────────────────
 

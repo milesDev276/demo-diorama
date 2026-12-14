@@ -107,6 +107,24 @@ def export_glb(obj: bpy.types.Object, path: Path) -> None:
     )
 
 
+def export_print_glb(obj: bpy.types.Object, path: Path) -> None:
+    """Geometry only, for print models: positions and the material slot names
+    (the app's building modules are split by slot), no colors, normals or UVs."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _select_only(obj)
+    bpy.ops.export_scene.gltf(
+        filepath=str(path),
+        export_format="GLB",
+        use_selection=True,
+        export_apply=True,
+        export_yup=True,
+        export_normals=False,
+        export_texcoords=False,
+        export_materials="EXPORT",
+        export_vertex_color="NONE",
+    )
+
+
 def triangle_count(obj: bpy.types.Object) -> int:
     return sum(len(p.vertices) - 2 for p in obj.data.polygons)
 

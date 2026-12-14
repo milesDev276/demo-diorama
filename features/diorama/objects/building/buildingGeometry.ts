@@ -229,3 +229,33 @@ export function buildBuildingGeometry(params: BuildingParams, modules: ModuleGeo
   }
   return result;
 }
+
+/**
+ * A solid core for the building's print (plan/Stage-26-Implementation.md D4):
+ * a block inside the walls up to the roof, and under a shed roof the wedge
+ * its sloped walls enclose, so the printed building is solid and its roof
+ * rests on something. Never rendered.
+ */
+export function buildingPrintCore(params: BuildingParams): BufferGeometry {
+  const { width, depth, wallHeight } = buildingSize(params);
+  const inset = 0.05;
+  const x = width / 2 - inset;
+  const z = depth / 2 - inset;
+  const core = new FaceBuilder();
+  core.box([-x, 0, -z], [x, wallHeight - 0.02, z], "roofSlab");
+  if (params.roof === "shed") {
+    // The wedge under the roof, from the wall top at the back to `rise` higher at the front.
+    const y = wallHeight - 0.02;
+    const rise = depth * SHED_PITCH;
+    const back: Point[] = [[-x, y, -z], [x, y, -z]];
+    const front: Point[] = [[-x, y, z], [x, y, z], [x, y + rise, z], [-x, y + rise, z]];
+    core.quad(back[0], back[1], front[1], front[0], [0, -1, 0], "roofSlab");
+    core.quad(front[0], front[1], front[2], front[3], [0, 0, 1], "roofSlab");
+    core.quad(back[0], back[1], front[2], front[3], [0, 1, -1], "roofSlab");
+    for (const side of [-1, 1]) {
+      const i = side < 0 ? 0 : 1;
+      core.triangle(back[i], front[i], front[side < 0 ? 3 : 2], [side, 0, 0], "roofSlab");
+    }
+  }
+  return core.build();
+}
