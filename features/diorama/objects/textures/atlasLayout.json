@@ -15,6 +15,8 @@
     "bus_stop_head": [824, 344, 192, 192],
     "bus_stop_board": [824, 552, 160, 224],
     "workshop_board": [368, 616, 432, 72],
-    "oldshop_front": [368, 704, 432, 72]
+    "oldshop_front": [368, 704, 432, 72],
+    "laundry_sign": [368, 792, 432, 72],
+    "machiya_noren": [824, 792, 192, 128]
   }
 }

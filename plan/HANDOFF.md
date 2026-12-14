@@ -1,4 +1,4 @@
-# Handoff — Hero Diorama Work (as of 2026-11-10, after Stage 24)
+# Handoff — Hero Diorama Work (as of 2026-11-10, after Stage 25)
 
 Read this first when picking up the work. It summarizes where things
 stand, what was decided and why, how to run and verify things, and what
@@ -36,17 +36,18 @@ comes next. Details live in the linked plan files.
 | Stage 21: room to work (editor camera fit, folding and resizable panels, object list) | Done | `main` (PR #24) |
 | Stage 22: a library that folds (folding sections, search counts, Recent, sticky headers) | Done | `main` (PR #25) |
 | Stage 23: coming back (thumbnails that wait for models and frame the whole diorama; Continue and your dioramas on the home page) | Done | `main` (PR #26) |
-| Stage 24: more buildings (workshop, old shop, Apartment Block 4F and Narrow Building 4F presets, the Old Shopping Street starter) | Implemented and verified | branch `stage24-more-buildings` |
+| Stage 24: more buildings (workshop, old shop, Apartment Block 4F and Narrow Building 4F presets, the Old Shopping Street starter) | Done | `main` (PR #27) |
+| Stage 25: more buildings, part two (garage house, coin laundry, machiya shop) | Implemented; PR open | branch `stage25-more-buildings` |
 
 Stage 7 was the last stage of the original roadmap; Stages 8 to 16 were added
 at the user's request. Stage 17 followed
 [Product-Roadmap.md](Product-Roadmap.md). The roadmap's backend stages are
 paused (2026-11-02, §7), so Stage 18 is a UI stage: the editor layout.
 
-**`main` holds Stages 0–23** (last merge: PR #26, `55c4fb5`; the user merged
-it). Stage 24 is on `stage24-more-buildings`.
+**`main` holds Stages 0-24** (last merge: PR #27, `d986ef2`). Stage 25 is on
+`stage25-more-buildings`.
 
-**Immediate next action:** open, review and merge Stage 24's PR (§8). The
+**Immediate next action:** review and merge Stage 25's PR (§8). The
 GitHub CLI is installed at `C:\Program Files\GitHub CLI\gh.exe` but is not
 on the Bash PATH: call it by its full path. Then ask the user for the next
 UI stage (§7).
@@ -616,6 +617,14 @@ Stage 23:
   neutral pill where the hero button goes, so a returning visitor never
   sees "Start building" flash.
 
+Stage 25:
+
+* **`garageHouse`, `laundromat` and `machiyaShop` are fixed GLBs**
+  (`building_house_garage_01`, `building_laundromat_01`,
+  `building_machiya_01`); nothing attaches to them. Editable signs:
+  `laundry_sign` and `machiya_noren`. The garage house is paintable (its
+  siding); the garage bay is open and empty for a `keiCar`. No new starter.
+
 Stage 24:
 
 * **`workshop` and `oldShop` are fixed GLBs** (`building_workshop_01`,
@@ -926,7 +935,7 @@ node scripts/capture-template.mjs [--hero]
 
 ## 7. Next
 
-The roadmap's seven stages and Stages 8 to 24 are implemented; Stage 24 is
+The roadmap's seven stages and Stages 8 to 25 are implemented; Stage 25 is
 on its branch, not merged yet.
 
 **Backend paused, UI first (user decision, 2026-11-02):** after asking on

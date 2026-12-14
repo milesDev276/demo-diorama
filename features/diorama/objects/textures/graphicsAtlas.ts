@@ -30,6 +30,8 @@ export const SIGN_TEXTS = {
   name_plate: "中村",
   workshop_board: "鈴木工業",
   oldshop_front: "きくや商店",
+  laundry_sign: "コインランドリー",
+  machiya_noren: "甘味処",
 } as const satisfies Partial<Record<CellName, string>>;
 
 export type SignCell = keyof typeof SIGN_TEXTS;
@@ -451,6 +453,58 @@ function paintOldShopFront(ctx: CanvasRenderingContext2D, w: number, h: number, 
   ctx.fillText("たばこ", w * 0.925, h * 0.52, w * 0.11);
 }
 
+/** The sign band of a coin laundry (by default just コインランドリー): a washer mark, the name, a 24H tag. */
+function paintLaundrySign(ctx: CanvasRenderingContext2D, w: number, h: number, name: string) {
+  ctx.fillStyle = "#f6f7f4";
+  ctx.fillRect(0, 0, w, h);
+  const blue = "#2f5f8f";
+  ctx.fillStyle = blue;
+  ctx.fillRect(0, h * 0.88, w, h * 0.12);
+
+  // The mark: a front-loading washer, a rounded square with a round door
+  const s = h * 0.62;
+  const x = h * 0.24;
+  const y = h * 0.12;
+  roundRect(ctx, x, y, s, s, s * 0.14);
+  ctx.fill();
+  ctx.fillStyle = "#f6f7f4";
+  ctx.beginPath();
+  ctx.arc(x + s / 2, y + s * 0.56, s * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(x + s * 0.14, y + s * 0.1, s * 0.22, s * 0.08);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = blue;
+  fitText(ctx, name, w * 0.5, h * 0.48, w * 0.66, 900, h * 0.56);
+
+  roundRect(ctx, w * 0.865, h * 0.18, w * 0.11, h * 0.56, h * 0.08);
+  ctx.fill();
+  ctx.fillStyle = "#f6f7f4";
+  ctx.font = font(800, h * 0.34);
+  ctx.fillText("24H", w * 0.92, h * 0.47, w * 0.095);
+}
+
+/** A shop's noren (by default a fictional 甘味処): white letters on indigo across its panels, slit from below the hem. */
+function paintMachiyaNoren(ctx: CanvasRenderingContext2D, w: number, h: number, name: string) {
+  ctx.fillStyle = DIORAMA_COLORS.norenIndigo;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#26334b";
+  ctx.fillRect(0, 0, w, h * 0.12); // the hem the rod runs through
+
+  const glyphs = Array.from(name);
+  const panels = Math.max(3, glyphs.length);
+  ctx.fillStyle = "#1c1916"; // the dark doorway through the slits
+  for (let i = 1; i < panels; i++) ctx.fillRect((w * i) / panels - 2, h * 0.3, 4, h * 0.7);
+
+  ctx.fillStyle = "#f2efe6";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const cell = w / glyphs.length;
+  ctx.font = font(800, Math.min(cell * 0.66, h * 0.44));
+  glyphs.forEach((glyph, i) => ctx.fillText(glyph, cell * (i + 0.5), h * 0.58, cell * 0.8));
+}
+
 /** The painters of the signs a placed object can change, given the text. */
 const SIGN_PAINTERS: Record<SignCell, SignPainter> = {
   shop_sign: paintShopSign,
@@ -459,6 +513,8 @@ const SIGN_PAINTERS: Record<SignCell, SignPainter> = {
   name_plate: paintNamePlate,
   workshop_board: paintWorkshopBoard,
   oldshop_front: paintOldShopFront,
+  laundry_sign: paintLaundrySign,
+  machiya_noren: paintMachiyaNoren,
 };
 
 /** A sign's painter with its default text, for the atlas. */
@@ -480,6 +536,8 @@ const PAINTERS: Record<CellName, CellPainter> = {
   konbini_sign: withDefaultText("konbini_sign"),
   workshop_board: withDefaultText("workshop_board"),
   oldshop_front: withDefaultText("oldshop_front"),
+  laundry_sign: withDefaultText("laundry_sign"),
+  machiya_noren: withDefaultText("machiya_noren"),
 };
 
 /** Cells that keep their alpha, for the `decal` material. Everything else is opaque print. */
@@ -495,6 +553,7 @@ const LIT_CELLS: Partial<Record<CellName, number>> = {
   bus_stop_head: 0.6,
   bus_stop_board: 0.6,
   oldshop_front: 0.5,
+  laundry_sign: 0.8,
 };
 
 /** Paints one cell and repeats its outer pixels into the gutter, so mipmaps never mix neighboring cells. */

@@ -406,6 +406,11 @@ Apartment Block 4F and a Narrow Building 4F preset of the modular building,
 and a fourth starter, "Old Shopping Street", on a spring evening
 ([Stage-24-Implementation.md](Stage-24-Implementation.md)).
 
+**Stage 25 - More buildings, part two** (2026-11-12) adds three more fixed
+Blender buildings: a three-storey garage house, a coin laundry and a machiya
+shop with a noren, with two editable signs and no new starter
+([Stage-25-Implementation.md](Stage-25-Implementation.md)).
+
 ---
 
 ## 4. Rules That Carry Over
