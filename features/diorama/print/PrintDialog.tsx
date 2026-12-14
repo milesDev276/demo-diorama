@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, Loader2 } from "lucide-react";
@@ -85,6 +85,17 @@ function PrintPanel({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const environment = useDioramaStore((s) => s.environment);
 
+  // The editor's shortcuts (Delete, Ctrl+Z, W/E/R, Esc, …) listen on the window. A listener there in the
+  // capture phase sees every key first, wherever the focus is, and keeps it from them while the dialog is open.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      event.stopPropagation();
+      if (event.key === "Escape" && !busy) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [busy, onClose]);
+
   const update = (patch: Partial<PrintSettings>) => {
     const next = { ...settings, ...patch };
     setSettings(next);
@@ -126,7 +137,7 @@ function PrintPanel({ onClose }: { onClose: () => void }) {
       });
     } catch (cause) {
       console.warn("[diorama] Could not make the print file", cause);
-      setError("The print file could not be made. Check the connection and try again.");
+      setError("The print file could not be made. Try again; if it keeps failing, reload the page.");
     } finally {
       setBusy(false);
     }
@@ -150,11 +161,6 @@ function PrintPanel({ onClose }: { onClose: () => void }) {
         exit={{ opacity: 0, scale: 0.96, y: 8 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
         onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          // The editor's shortcuts (Delete, W/E/R, …) must not act behind the dialog.
-          event.stopPropagation();
-          if (event.key === "Escape" && !busy) onClose();
-        }}
         className="max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#8b6f52]/15 bg-[#FDF6EC] p-5 shadow-[0_16px_48px_rgba(74,52,33,0.25)]"
       >
         <h3 id="print-title" className="text-sm font-semibold text-[#4A3421]">
@@ -162,62 +168,65 @@ function PrintPanel({ onClose }: { onClose: () => void }) {
         </h3>
         <p className="mt-1 text-sm text-[#4A3421]/60">This diorama as one solid piece, for a 3D printer or a print shop.</p>
 
-        <fieldset className="mt-4">
-          <legend className="mb-1.5 text-xs font-medium text-[#4A3421]/60">Printer</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(Object.keys(PRINT_MATERIALS) as PrintMaterial[]).map((key, index) => (
-              <button
-                key={key}
-                autoFocus={index === 0}
-                type="button"
-                aria-pressed={settings.material === key}
-                onClick={() =>
-                  update({
-                    material: key,
-                    scale: PRINT_MATERIALS[key].defaultScale,
-                  })
-                }
-                className={cn(CHOICE, settings.material === key ? CHOICE_ON : CHOICE_OFF)}
-              >
-                <span className="block font-medium">{PRINT_MATERIALS[key].label}</span>
-                <span className="block text-xs text-[#4A3421]/55">{PRINT_MATERIALS[key].hint}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        {/* The choices are fixed while a file is being made, so the result matches what they show. */}
+        <fieldset disabled={busy}>
+          <fieldset className="mt-4">
+            <legend className="mb-1.5 text-xs font-medium text-[#4A3421]/60">Printer</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.keys(PRINT_MATERIALS) as PrintMaterial[]).map((key, index) => (
+                <button
+                  key={key}
+                  autoFocus={index === 0}
+                  type="button"
+                  aria-pressed={settings.material === key}
+                  onClick={() =>
+                    update({
+                      material: key,
+                      scale: PRINT_MATERIALS[key].defaultScale,
+                    })
+                  }
+                  className={cn(CHOICE, settings.material === key ? CHOICE_ON : CHOICE_OFF)}
+                >
+                  <span className="block font-medium">{PRINT_MATERIALS[key].label}</span>
+                  <span className="block text-xs text-[#4A3421]/55">{PRINT_MATERIALS[key].hint}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
-        <fieldset className="mt-3">
-          <legend className="mb-1.5 text-xs font-medium text-[#4A3421]/60">Scale</legend>
-          <div className="grid grid-cols-4 gap-2">
-            {PRINT_SCALES.map((n) => (
-              <Choice key={n} selected={settings.scale === n} onClick={() => update({ scale: n })}>
-                <span className="block text-center font-medium">1:{n}</span>
-              </Choice>
-            ))}
-          </div>
-        </fieldset>
+          <fieldset className="mt-3">
+            <legend className="mb-1.5 text-xs font-medium text-[#4A3421]/60">Scale</legend>
+            <div className="grid grid-cols-4 gap-2">
+              {PRINT_SCALES.map((n) => (
+                <Choice key={n} selected={settings.scale === n} onClick={() => update({ scale: n })}>
+                  <span className="block text-center font-medium">1:{n}</span>
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
 
-        <fieldset className="mt-3">
-          <legend className="mb-1.5 text-xs font-medium text-[#4A3421]/60">File</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(Object.keys(PRINT_FORMATS) as PrintFormat[]).map((key) => (
-              <Choice key={key} selected={settings.format === key} onClick={() => update({ format: key })}>
-                <span className="block font-medium">{PRINT_FORMATS[key].label}</span>
-                <span className="block text-xs text-[#4A3421]/55">{PRINT_FORMATS[key].hint}</span>
-              </Choice>
-            ))}
-          </div>
-        </fieldset>
+          <fieldset className="mt-3">
+            <legend className="mb-1.5 text-xs font-medium text-[#4A3421]/60">File</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.keys(PRINT_FORMATS) as PrintFormat[]).map((key) => (
+                <Choice key={key} selected={settings.format === key} onClick={() => update({ format: key })}>
+                  <span className="block font-medium">{PRINT_FORMATS[key].label}</span>
+                  <span className="block text-xs text-[#4A3421]/55">{PRINT_FORMATS[key].hint}</span>
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
 
-        <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-[#4A3421]">
-          <input
-            type="checkbox"
-            checked={settings.includeFigures}
-            onChange={(event) => update({ includeFigures: event.target.checked })}
-            className="h-4 w-4 accent-[#F0B27A]"
-          />
-          Include people and bicycles <span className="text-xs text-[#4A3421]/50">(small and fragile)</span>
-        </label>
+          <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-[#4A3421]">
+            <input
+              type="checkbox"
+              checked={settings.includeFigures}
+              onChange={(event) => update({ includeFigures: event.target.checked })}
+              className="h-4 w-4 accent-[#F0B27A]"
+            />
+            Include people and bicycles <span className="text-xs text-[#4A3421]/50">(small and fragile)</span>
+          </label>
+        </fieldset>
 
         <div className="mt-4 rounded-2xl border border-[#8b6f52]/15 bg-white/50 p-3">
           <p className="text-sm text-[#4A3421]">
@@ -266,7 +275,8 @@ function PrintPanel({ onClose }: { onClose: () => void }) {
           <div role="status" className="mt-3 text-xs text-[#4A3421]/70">
             <p>
               Saved <strong>{result.fileName}</strong>: {mm(result.size.x)} × {mm(result.size.y)} × {mm(result.size.z)} mm,{" "}
-              {result.triangles.toLocaleString("en-US")} triangles, {(result.kb / 1024).toFixed(1)} MB.
+              {result.triangles.toLocaleString("en-US")} triangles,{" "}
+              {result.kb < 1024 ? `${Math.round(result.kb)} KB` : `${(result.kb / 1024).toFixed(1)} MB`}.
               {result.left > 0 && ` ${result.left} object${result.left === 1 ? "" : "s"} left out.`}
             </p>
             {result.loose.length > 0 && (

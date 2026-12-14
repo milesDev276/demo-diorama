@@ -127,6 +127,11 @@ def build_print_asset(path: Path) -> dict:
 
 
 def main_print(names: list[str], assets: dict[str, Path]) -> int:
+    # The app states the thinnest rod in its print dialog; it must be this PRINT_MIN.
+    settings = (REPO_ROOT / "features" / "diorama" / "print" / "printSettings.ts").read_text(encoding="utf-8")
+    if f"PRINT_MODEL_MIN_ROD = {PRINT_MIN};" not in settings:
+        print(f"[print] PRINT_MODEL_MIN_ROD in features/diorama/print/printSettings.ts must equal PRINT_MIN ({PRINT_MIN})")
+        return 1
     audit = json.loads(PRINT_AUDIT.read_text(encoding="utf-8")) if PRINT_AUDIT.exists() else {}
     audit.pop("_about", None)
     ok = True
@@ -162,6 +167,7 @@ def main(argv: list[str]) -> int:
         print(f"[build] Unknown asset(s): {', '.join(unknown)}. Available: {', '.join(assets)}")
         return 1
     if print_mode:
+        # A hand-finished asset would need its print model made by hand too, or `print: "drop"` in the registry.
         return main_print([n for n in names if n not in HAND_FINISHED], assets)
 
     ok = True

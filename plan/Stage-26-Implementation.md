@@ -312,8 +312,10 @@ fail, and each is a setting that real numbers can change later:
 | Residential Lane | 201 × 133 × 88 | 49,024 | 2.3 MB | — |
 | Old Shopping Street | 219 × 133 × 121 | 50,792 | 2.4 MB | 0.6 MB (with figures) |
 
-* Autumn Street Corner and Old Shopping Street were measured before the
-  tube caps were added (each fence piece has 112 more triangles since).
+* Measured before the review fixes. After them (the ground as a slab plus
+  boxes, see below): Autumn Street Corner 59,854 triangles / 2.9 MB, Old
+  Shopping Street 44,536 / 2.1 MB, same sizes; the other two were not
+  re-measured and are a few thousand triangles smaller too.
 * Old Shopping Street is 219 mm wide on a 200 mm base: the tree in the
   walled lot reaches 2.3 m past the plot's edge. The dialog's bed warning
   uses the made piece's footprint for this reason.
@@ -341,6 +343,22 @@ fail, and each is a setting that real numbers can change later:
   editor behind it, Esc closes it.
 * The editor and Preview are not changed: no rendering code was touched,
   and the normal GLBs are byte-identical.
+
+### Review fixes (`/code-review`, 2026-12-14)
+
+* The editor's shortcuts reached the scene when the focus left the dialog
+  (a click on its text): the dialog now holds every key in a window
+  capture-phase listener. Checked: with the focus on the page body, Delete
+  and Ctrl+Z change nothing, Esc closes the dialog.
+* The ground was one welded solid, which shares an edge among four faces
+  where two raised cells touch only at a corner: it is now a slab plus one
+  closed box per run of raised cells. Checked on a checkerboard of road and
+  lot cells, and on two starters: no open shells.
+* An object beside the base counted as standing on the ground: the loose
+  check now asks for the base under it (a ginkgo moved to x = 20 is named).
+* The choices are disabled while a file is being made; a neutral error
+  message; small files in KB; `build.py --print` fails if the app's
+  `PRINT_MODEL_MIN_ROD` is not `PRINT_MIN`.
 
 ### Not verified
 

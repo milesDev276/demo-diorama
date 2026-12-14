@@ -97,6 +97,16 @@ class Triangles {
     this.pending.push(...a, ...b, ...c, ...a, ...c, ...d);
   }
 
+  /** An axis-aligned box, its faces outward. */
+  box([xa, ya, za]: number[], [xb, yb, zb]: number[]): void {
+    this.quad([xa, yb, zb], [xb, yb, zb], [xb, yb, za], [xa, yb, za]); // +Y
+    this.quad([xa, ya, za], [xb, ya, za], [xb, ya, zb], [xa, ya, zb]); // −Y
+    this.quad([xb, ya, zb], [xb, ya, za], [xb, yb, za], [xb, yb, zb]); // +X
+    this.quad([xa, ya, za], [xa, ya, zb], [xa, yb, zb], [xa, yb, za]); // −X
+    this.quad([xa, ya, zb], [xb, ya, zb], [xb, yb, zb], [xa, yb, zb]); // +Z
+    this.quad([xb, ya, za], [xa, ya, za], [xa, yb, za], [xb, yb, za]); // −Z
+  }
+
   flush(): void {
     if (!this.pending.length) return;
     this.add(new Float32Array(this.pending));
@@ -116,50 +126,37 @@ class Triangles {
 }
 
 /**
- * The ground as one closed solid: a column per cell from `bottom` up to the
- * cell's level. Walls between cells and around the edge are split at every
- * level in between, so every edge is shared by exactly two faces.
+ * The ground as closed boxes: one slab under the whole base from `bottom` up
+ * to the lowest level, and on it a box for each run of cells (along a row)
+ * that stands higher. Every box is a closed shell of its own; where boxes
+ * meet, the slicer unions them. (One welded solid would share an edge among
+ * four faces wherever two raised cells touch only at a corner.)
  */
 function addGround(out: Triangles, field: Heightfield, bottom: number): Box3 {
   const { cols, rows, cell } = field;
   const x0 = (-cols * cell) / 2;
   const z0 = (-rows * cell) / 2;
-  const levels = new Set<number>();
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) levels.add(field.level(i, j));
-  const steps = [bottom, ...[...levels].sort((a, b) => a - b)];
-  const at = (i: number, j: number) => (i < 0 || j < 0 || i >= cols || j >= rows ? bottom : field.level(i, j));
-  /** The heights between `low` and `high` where a wall is split. */
-  const span = (low: number, high: number) => [low, ...steps.filter((s) => s > low && s < high), high];
-
+  let lowest = Infinity;
+  let highest = -Infinity;
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
+      lowest = Math.min(lowest, field.level(i, j));
+      highest = Math.max(highest, field.level(i, j));
+    }
+  }
+  out.box([x0, bottom, z0], [-x0, lowest, -z0]);
+  for (let j = 0; j < rows; j++) {
+    let i = 0;
+    while (i < cols) {
       const h = field.level(i, j);
-      const xa = x0 + i * cell;
-      const xb = xa + cell;
-      const za = z0 + j * cell;
-      const zb = za + cell;
-      out.quad([xa, h, zb], [xb, h, zb], [xb, h, za], [xa, h, za]); // top, facing +Y
-      out.quad([xa, bottom, za], [xb, bottom, za], [xb, bottom, zb], [xa, bottom, zb]); // bottom, facing −Y
-      // Each wall belongs to the higher of the two cells it separates, and faces the lower one.
-      const walls: Array<[number, number[], number[]]> = [
-        [at(i + 1, j), [xb, zb], [xb, za]], // +X
-        [at(i - 1, j), [xa, za], [xa, zb]], // −X
-        [at(i, j + 1), [xa, zb], [xb, zb]], // +Z
-        [at(i, j - 1), [xb, za], [xa, za]], // −Z
-      ];
-      for (const [neighbour, [ax, az], [bx, bz]] of walls) {
-        if (neighbour >= h) continue;
-        const heights = span(neighbour, h);
-        for (let k = 0; k < heights.length - 1; k++) {
-          const lo = heights[k];
-          const hi = heights[k + 1];
-          out.quad([ax, lo, az], [bx, lo, bz], [bx, hi, bz], [ax, hi, az]);
-        }
-      }
+      let end = i + 1;
+      while (end < cols && field.level(end, j) === h) end++;
+      if (h > lowest) out.box([x0 + i * cell, lowest, z0 + j * cell], [x0 + end * cell, h, z0 + (j + 1) * cell]);
+      i = end;
     }
   }
   out.flush();
-  return new Box3(new Vector3(x0, bottom, z0), new Vector3(-x0, Math.max(...levels), -z0));
+  return new Box3(new Vector3(x0, bottom, z0), new Vector3(-x0, highest, -z0));
 }
 
 /** The triangles of a modular building in its own frame: every slot but glass, on its solid core. */
@@ -250,13 +247,15 @@ export async function buildPrintPiece(
     if (!object.parentId) await visit(object, null);
   }
 
-  // A part touches the ground if it reaches down to the highest ground level; otherwise it must touch another part.
+  // A part touches the ground if it stands over the base and reaches down to its highest level; otherwise it must touch another part.
   const groundTop = groundBox.max.y;
   const grown = placed.map(({ box }) => box.clone().expandByScalar(TOUCH));
   const loose = placed
     .filter(({ box, parentId }, index) => {
       if (parentId) return false; // attached to a building it stands on or hangs from
-      if (box.min.y <= groundTop + TOUCH) return false;
+      const overBase =
+        box.max.x >= groundBox.min.x && box.min.x <= groundBox.max.x && box.max.z >= groundBox.min.z && box.min.z <= groundBox.max.z;
+      if (overBase && box.min.y <= groundTop + TOUCH) return false;
       return !grown.some((other, k) => k !== index && other.intersectsBox(grown[index]));
     })
     .map(({ label }) => label);
