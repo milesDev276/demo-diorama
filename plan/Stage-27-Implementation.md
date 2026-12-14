@@ -21,7 +21,7 @@ web app is not touched in this stage (only its `plan/` docs).
 Branch (this repo, docs only): `stage27-backend-foundation`, cut from
 `origin/main` at `ae4b49f` (Stage 26 merged) on 2026-12-14.
 
-**Status (2026-12-14):** approved. The user answered the open questions
+**Status (2026-12-14):** done (results in §7). The user answered the open questions
 (§6): the name `diorama-api`; "Bạn tạo repo luôn" (Claude creates the
 GitHub repository); "Chỉ tạo base trước đã, đi vào chi tiết sau cũng
 được" (only the base for now: no table in the first migration, see D5);
@@ -240,61 +240,78 @@ diorama-api/
 
 ---
 
-## 7. Handoff — Work in Progress (2026-12-14, session moved)
+## 7. Results (2026-12-14)
 
-The user asked to continue in another session. Where things stand:
+**Repository:** `D:\diorama-api`, GitHub
+[`milesDev276/diorama-api`](https://github.com/milesDev276/diorama-api)
+(private), first commit `ef115b1` on `main`. The work was started in one
+session and finished in another.
 
-### Done in `D:\diorama-api` (local folder only)
+### What was built
 
-* `git init -b main`, **nothing committed yet**, **no GitHub repository
-  yet** (the user approved Claude creating it: private, `diorama-api`,
-  with `gh repo create`; `gh.exe` is at
-  `C:\Program Files\GitHub CLI\gh.exe`, logged in).
-* Every file of D6 exists: `src/{server,app,config,errors,version}.ts`,
-  `src/db/{client,schema,migrate}.ts`, `src/routes/health.ts`,
-  `src/scene/sceneFile.ts`, `scripts/checkSceneFile.ts`,
-  `drizzle/0000_base.sql` (custom migration: `CREATE EXTENSION citext`,
-  made with `drizzle-kit generate --custom --name=base`),
-  `docker-compose.yml` + `docker/init.sql` (creates `diorama_test`),
-  `tsconfig.json`, `tsconfig.build.json`, `eslint.config.js`,
-  `vitest.config.ts`, `drizzle.config.ts`, `.env.example`, `.gitignore`,
-  `.env` (copied from the example, ignored).
-* Installed versions: fastify 5.12, @fastify/cors 11, @fastify/helmet 13,
+* Every file of D6, plus `src/version.ts`, `src/db/migrate.ts` (the
+  migrator, also `npm run db:migrate`), `scripts/checkSceneFile.ts`
+  (`npm run fixtures:check`), `docker/init.sql` (creates `diorama_test`),
+  `tsconfig.build.json` and `vitest.config.ts`.
+* `drizzle/0000_base.sql`: a custom migration, `CREATE EXTENSION citext`
+  (`drizzle-kit generate --custom --name=base`).
+* Fixtures: the four starters in `test/fixtures/*.diorama.json`, written by
+  a one-off script that ran the web app's own
+  `serializeScene(starterScene(template))` — the payload Export writes:
+  autumn-street-corner (44 objects), back-street (73), residential-lane
+  (54), old-shopping-street (42).
+* Versions: fastify 5.12, @fastify/cors 11, @fastify/helmet 13,
   drizzle-orm 0.45, drizzle-kit 0.31, pg 8.23, zod 4.6, typescript 6.0,
   eslint 10, typescript-eslint 8.75, vitest 5.1, tsx 4.23.
-* Fixtures: the four starters in `test/fixtures/*.diorama.json`, written
-  by a one-off tsx script (deleted) that ran the web app's own
-  `serializeScene(starterScene(template))` — the exact payload Export
-  writes: autumn-street-corner (44 objects), back-street (73),
-  residential-lane (54), old-shopping-street (42).
-* Changes against the plan: CORS uses an origin function so another origin
-  gets no CORS header at all (a plain string origin is always echoed).
 
-### Verified so far
+### Changes against the plan
 
-* `npm run typecheck` and `npm run lint` pass.
-* Tests without a database: **35 / 35 pass** (config, health, CORS,
-  helmet, error shapes, 413, scene file check with the four fixtures).
+* **CORS** uses an origin function, so another origin gets no CORS header
+  at all (a plain string origin is always echoed back).
+* **`docker-compose.yml`:** the healthcheck is
+  `pg_isready -h 127.0.0.1` with `start_period: 180s` (on the first start
+  the init server listens on the socket only, so the old check passed
+  during `initdb`). PostgreSQL runs with `fsync=off`,
+  `synchronous_commit=off`, `full_page_writes=off`: Docker Desktop's disk
+  on the dev machine took about 2 s per commit and 8 s for
+  `CREATE EXTENSION`, so the migration test timed out. Dev and test data
+  only; production is decided at launch.
+* **CI** creates `diorama_test` as the service's own database (a service
+  container cannot run `docker/init.sql`) and also runs
+  `npm run fixtures:check`.
 
-### Not finished
+### Verification (§5)
 
-1. ~~Database tests~~ **done:** after the `docker-compose.yml` fix
-   (`pg_isready -h 127.0.0.1`, `start_period: 180s`; the first `initdb` was
-   slow and the old healthcheck passed during init), `npm run db:up`,
-   `npm run db:migrate` ("Migrations applied.") and `npm test` pass:
-   **5 files, 39 / 39 tests**. Docker Desktop must be running (start it if
-   `docker info` fails).
-2. **Not written yet:** `.github/workflows/ci.yml` (lint, typecheck, test
-   with a `postgres:16-alpine` service on 5433 creating `diorama_test`,
-   build), `README.md` (how to run), the check that `tsx watch
-   --env-file-if-exists=.env` passes the flag through.
-3. **Manual checks of §5:** `npm run dev` then `curl localhost:4000/health`
-   (200, then 503 with the container stopped, 200 again without a
-   restart); a missing `DATABASE_URL` stops the server with its name;
-   `npm run build` + `npm start`; `npm run fixtures:check`.
-4. **Git:** first commit on `main` of `diorama-api`, `gh repo create
-   diorama-api --private --source . --push`, wait for CI green.
-5. **This repository:** update `plan/Product-Roadmap.md` (A1 → D1, open
-   question 5 settled, the renumbering table of §2), `plan/HANDOFF.md`
-   (§1, §7), this doc's results; commit on `stage27-backend-foundation`,
-   push, PR, `/code-review`, merge (HANDOFF §8).
+| Check | Result |
+|---|---|
+| `npm run lint`, `typecheck`, `build` | pass |
+| `npm test` (PostgreSQL up) | 5 files, **39 / 39** |
+| `npm run dev`, `curl /health` | `200 {"status":"ok","db":"ok","version":"0.1.0"}` — `tsx watch` passes `--env-file-if-exists=.env` through |
+| Container stopped | `503 {"status":"error","db":"down"}`; started again → `200` without a restart |
+| Origin `http://localhost:3000` / another origin | CORS headers with credentials / no CORS header |
+| Unknown route | `404 {"error":{"code":"not_found",…}}` |
+| No `DATABASE_URL` | exits 1: `DATABASE_URL: DATABASE_URL is required (see .env.example)` |
+| `npm run build` + `npm start` (production) | `200`, JSON logs |
+| `npm run fixtures:check` | the four starters `ok` (v2); the broken files (v3, kit, 2.1 MB, 2,001 objects) fail in the tests with their reason |
+| CI on the first push | green (lint, typecheck, test with PostgreSQL, build, fixtures) |
+| The web app | no code touched: only `plan/` docs |
+
+### Known limitations
+
+* GitHub warns that `actions/checkout@v4` and `actions/setup-node@v4` run
+  on a deprecated Node 20 runtime; move them to their next major version in
+  a later backend stage.
+* `npm start` with `NODE_ENV=development` needs `pino-pretty`, a dev
+  dependency; production logs are JSON and do not.
+
+### How to run both
+
+```sh
+# the API (D:\diorama-api) — Docker Desktop running
+npm ci && npm run db:up && npm run db:migrate && npm run dev   # :4000
+# the web app (D:\demo-diorama)
+npm run dev                                                      # :3000
+```
+
+The web app does not call the API yet; the first call comes with accounts
+(Stage 28).
