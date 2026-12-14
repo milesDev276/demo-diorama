@@ -1,0 +1,531 @@
+{
+  "_about": "Print models (plan/Stage-26-Implementation.md D2). Rods under 0.15 m across and at least 0.45 m long are thickened; 'thin_left' counts the parts still under it (details on a surface); sizes in meters.",
+  "animal_cat_01": {
+    "tris": 1136,
+    "kb": 14.5,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 12,
+    "thinnest_m": 0.006
+  },
+  "building_apartment_01": {
+    "tris": 3324,
+    "kb": 47.6,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 237,
+    "thinnest_m": 0.01
+  },
+  "building_balcony_side_01": {
+    "tris": 24,
+    "kb": 1.2,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 2,
+    "thinnest_m": 0.04
+  },
+  "building_bay_balcony_01": {
+    "tris": 240,
+    "kb": 5.4,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 17,
+    "thinnest_m": 0.012
+  },
+  "building_bay_entrance_01": {
+    "tris": 304,
+    "kb": 6.2,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 11,
+    "thinnest_m": 0.012
+  },
+  "building_bay_foundation_01": {
+    "tris": 84,
+    "kb": 2.0,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 6,
+    "thinnest_m": 0.012
+  },
+  "building_bay_shopfront_01": {
+    "tris": 1956,
+    "kb": 27.7,
+    "thickened": 0,
+    "dropped": 3,
+    "thin_left": 108,
+    "thinnest_m": 0.02
+  },
+  "building_bay_wall_01": {
+    "tris": 24,
+    "kb": 1.2,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 1,
+    "thinnest_m": 0.02
+  },
+  "building_bay_window_01": {
+    "tris": 204,
+    "kb": 4.9,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 13,
+    "thinnest_m": 0.012
+  },
+  "building_corner_01": {
+    "tris": 12,
+    "kb": 1.0,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 0,
+    "thinnest_m": null
+  },
+  "building_house_01": {
+    "tris": 1056,
+    "kb": 16.5,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 78,
+    "thinnest_m": 0.02
+  },
+  "building_house_garage_01": {
+    "tris": 2752,
+    "kb": 39.8,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 193,
+    "thinnest_m": 0.016
+  },
+  "building_house_traditional_01": {
+    "tris": 5312,
+    "kb": 73.8,
+    "thickened": 4,
+    "dropped": 0,
+    "thin_left": 413,
+    "thinnest_m": 0.01
+  },
+  "building_konbini_01": {
+    "tris": 3356,
+    "kb": 47.8,
+    "thickened": 0,
+    "dropped": 1,
+    "thin_left": 170,
+    "thinnest_m": 0.01
+  },
+  "building_laundromat_01": {
+    "tris": 2116,
+    "kb": 29.0,
+    "thickened": 0,
+    "dropped": 1,
+    "thin_left": 44,
+    "thinnest_m": 0.01
+  },
+  "building_machiya_01": {
+    "tris": 2384,
+    "kb": 34.3,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 160,
+    "thinnest_m": 0.02
+  },
+  "building_parapet_01": {
+    "tris": 72,
+    "kb": 2.4,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 5,
+    "thinnest_m": 0.025
+  },
+  "building_shop_01": {
+    "tris": 2112,
+    "kb": 30.3,
+    "thickened": 0,
+    "dropped": 1,
+    "thin_left": 133,
+    "thinnest_m": 0.02
+  },
+  "building_shop_old_01": {
+    "tris": 3284,
+    "kb": 46.5,
+    "thickened": 1,
+    "dropped": 2,
+    "thin_left": 223,
+    "thinnest_m": 0.02
+  },
+  "building_shop_side_01": {
+    "tris": 12,
+    "kb": 1.2,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 1,
+    "thinnest_m": 0.03
+  },
+  "building_workshop_01": {
+    "tris": 3654,
+    "kb": 49.4,
+    "thickened": 3,
+    "dropped": 0,
+    "thin_left": 137,
+    "thinnest_m": 0.012
+  },
+  "infra_street_light_01": {
+    "tris": 382,
+    "kb": 6.2,
+    "thickened": 2,
+    "dropped": 0,
+    "thin_left": 3,
+    "thinnest_m": 0.012
+  },
+  "infra_utility_box_01": {
+    "tris": 288,
+    "kb": 4.6,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 15,
+    "thinnest_m": 0.006
+  },
+  "infra_utility_pole_01": {
+    "tris": 424,
+    "kb": 6.1,
+    "thickened": 0,
+    "dropped": 39,
+    "thin_left": 1,
+    "thinnest_m": 0.09
+  },
+  "nature_hedge_01": {
+    "tris": 992,
+    "kb": 12.8,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 0,
+    "thinnest_m": null
+  },
+  "nature_rock_01": {
+    "tris": 180,
+    "kb": 3.0,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 0,
+    "thinnest_m": null
+  },
+  "nature_tree_garden_01": {
+    "tris": 4030,
+    "kb": 48.5,
+    "thickened": 3,
+    "dropped": 0,
+    "thin_left": 0,
+    "thinnest_m": null
+  },
+  "nature_tree_ginkgo_01": {
+    "tris": 11194,
+    "kb": 134.4,
+    "thickened": 45,
+    "dropped": 0,
+    "thin_left": 0,
+    "thinnest_m": null
+  },
+  "nature_tree_zelkova_01": {
+    "tris": 10290,
+    "kb": 123.2,
+    "thickened": 11,
+    "dropped": 0,
+    "thin_left": 10,
+    "thinnest_m": 0.02
+  },
+  "people_cyclist_01": {
+    "tris": 4126,
+    "kb": 51.0,
+    "thickened": 18,
+    "dropped": 0,
+    "thin_left": 57,
+    "thinnest_m": 0.005
+  },
+  "people_elder_01": {
+    "tris": 1980,
+    "kb": 24.7,
+    "thickened": 9,
+    "dropped": 0,
+    "thin_left": 14,
+    "thinnest_m": 0.036
+  },
+  "people_pedestrian_01": {
+    "tris": 1544,
+    "kb": 19.3,
+    "thickened": 5,
+    "dropped": 0,
+    "thin_left": 7,
+    "thinnest_m": 0.06
+  },
+  "people_shopkeeper_01": {
+    "tris": 1740,
+    "kb": 21.7,
+    "thickened": 4,
+    "dropped": 0,
+    "thin_left": 14,
+    "thinnest_m": 0.022
+  },
+  "people_sitting_01": {
+    "tris": 1544,
+    "kb": 19.3,
+    "thickened": 5,
+    "dropped": 0,
+    "thin_left": 7,
+    "thinnest_m": 0.064
+  },
+  "people_student_01": {
+    "tris": 2160,
+    "kb": 26.7,
+    "thickened": 4,
+    "dropped": 0,
+    "thin_left": 15,
+    "thinnest_m": 0.03
+  },
+  "people_umbrella_01": {
+    "tris": 1936,
+    "kb": 24.4,
+    "thickened": 15,
+    "dropped": 1,
+    "thin_left": 17,
+    "thinnest_m": 0.024
+  },
+  "people_walker_01": {
+    "tris": 1624,
+    "kb": 20.4,
+    "thickened": 5,
+    "dropped": 0,
+    "thin_left": 11,
+    "thinnest_m": 0.018
+  },
+  "prop_a_frame_sign_01": {
+    "tris": 132,
+    "kb": 2.5,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 4,
+    "thinnest_m": 0.012
+  },
+  "prop_ac_unit_01": {
+    "tris": 1288,
+    "kb": 16.7,
+    "thickened": 2,
+    "dropped": 0,
+    "thin_left": 28,
+    "thinnest_m": 0.004
+  },
+  "prop_bench_01": {
+    "tris": 412,
+    "kb": 5.9,
+    "thickened": 4,
+    "dropped": 0,
+    "thin_left": 7,
+    "thinnest_m": 0.008
+  },
+  "prop_bicycle_01": {
+    "tris": 2582,
+    "kb": 32.5,
+    "thickened": 13,
+    "dropped": 0,
+    "thin_left": 50,
+    "thinnest_m": 0.005
+  },
+  "prop_chair_01": {
+    "tris": 548,
+    "kb": 7.6,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 11,
+    "thinnest_m": 0.02
+  },
+  "prop_garbage_station_01": {
+    "tris": 1044,
+    "kb": 14.7,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 65,
+    "thinnest_m": 0.007
+  },
+  "prop_laundry_01": {
+    "tris": 316,
+    "kb": 5.0,
+    "thickened": 3,
+    "dropped": 0,
+    "thin_left": 14,
+    "thinnest_m": 0.008
+  },
+  "prop_meter_box_01": {
+    "tris": 336,
+    "kb": 5.0,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 6,
+    "thinnest_m": 0.003
+  },
+  "prop_post_box_01": {
+    "tris": 332,
+    "kb": 5.5,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 8,
+    "thinnest_m": 0.006
+  },
+  "prop_potted_plant_01": {
+    "tris": 312,
+    "kb": 4.7,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 1,
+    "thinnest_m": 0.028
+  },
+  "prop_propane_tanks_01": {
+    "tris": 744,
+    "kb": 10.0,
+    "thickened": 2,
+    "dropped": 0,
+    "thin_left": 7,
+    "thinnest_m": 0.024
+  },
+  "prop_recycle_bin_01": {
+    "tris": 460,
+    "kb": 6.5,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 8,
+    "thinnest_m": 0.006
+  },
+  "prop_rooftop_shed_01": {
+    "tris": 512,
+    "kb": 7.6,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 31,
+    "thinnest_m": 0.02
+  },
+  "prop_sign_kanban_01": {
+    "tris": 116,
+    "kb": 3.0,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 7,
+    "thinnest_m": 0.006
+  },
+  "prop_traffic_cone_01": {
+    "tris": 148,
+    "kb": 2.7,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 2,
+    "thinnest_m": 0.03
+  },
+  "prop_vending_machine_01": {
+    "tris": 3456,
+    "kb": 45.4,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 84,
+    "thinnest_m": 0.004
+  },
+  "prop_water_tank_01": {
+    "tris": 582,
+    "kb": 8.2,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 17,
+    "thinnest_m": 0.02
+  },
+  "street_block_wall_01": {
+    "tris": 456,
+    "kb": 7.1,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 9,
+    "thinnest_m": 0.028
+  },
+  "street_bus_stop_01": {
+    "tris": 228,
+    "kb": 4.5,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 5,
+    "thinnest_m": 0.006
+  },
+  "street_curve_mirror_01": {
+    "tris": 432,
+    "kb": 6.1,
+    "thickened": 2,
+    "dropped": 0,
+    "thin_left": 3,
+    "thinnest_m": 0.008
+  },
+  "street_fence_01": {
+    "tris": 368,
+    "kb": 5.8,
+    "thickened": 27,
+    "dropped": 0,
+    "thin_left": 1,
+    "thinnest_m": 0.06
+  },
+  "street_gate_post_01": {
+    "tris": 204,
+    "kb": 4.1,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 8,
+    "thinnest_m": 0.01
+  },
+  "street_guard_rail_01": {
+    "tris": 120,
+    "kb": 2.3,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 2,
+    "thinnest_m": 0.05
+  },
+  "street_gutter_grate_01": {
+    "tris": 288,
+    "kb": 4.8,
+    "thickened": 0,
+    "dropped": 0,
+    "thin_left": 24,
+    "thinnest_m": 0.008
+  },
+  "street_manhole_01": {
+    "tris": 604,
+    "kb": 8.2,
+    "thickened": 2,
+    "dropped": 0,
+    "thin_left": 9,
+    "thinnest_m": 0.006
+  },
+  "street_sign_stop_01": {
+    "tris": 104,
+    "kb": 2.8,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 4,
+    "thinnest_m": 0.012
+  },
+  "vehicle_kei_car_01": {
+    "tris": 2832,
+    "kb": 36.4,
+    "thickened": 1,
+    "dropped": 8,
+    "thin_left": 38,
+    "thinnest_m": 0.006
+  },
+  "vehicle_kei_truck_01": {
+    "tris": 2352,
+    "kb": 31.0,
+    "thickened": 1,
+    "dropped": 4,
+    "thin_left": 47,
+    "thinnest_m": 0.006
+  },
+  "vehicle_scooter_01": {
+    "tris": 1448,
+    "kb": 19.1,
+    "thickened": 1,
+    "dropped": 0,
+    "thin_left": 24,
+    "thinnest_m": 0.006
+  }
+}

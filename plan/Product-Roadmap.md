@@ -198,6 +198,13 @@ User kits stay local until a stage asks for them in the cloud.
 | 26 | Print color and decals | Print | No |
 | 27 | Production and launch | — | Yes |
 
+> **Print export moved ahead (user decision, 2026-12-14).** The first print
+> stage below ("Print export: one piece", 24 in this table) became **Stage
+> 26** ([Stage-26-Implementation.md](Stage-26-Implementation.md)), before
+> any backend stage, with a basic FDM printer as the default (the user finds
+> resin dear) instead of resin at 1:150. The kit and the color stages keep
+> their content and are renumbered when they start.
+
 The print stages need no backend and could move earlier if the user asks;
 they come after Stage 23 because the user chose backend first. They come
 before launch so that the public product ships with print export, which is

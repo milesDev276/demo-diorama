@@ -153,6 +153,10 @@ interface AssetBase {
    *  print, so its `printed` faces take the text (objects/GltfAsset.tsx). Its
    *  default text is the cell's (SIGN_TEXTS in objects/textures/graphicsAtlas.ts). */
   sign?: { label: string; cell: SignCell; maxLength: number };
+  /** How a print file treats the asset (features/diorama/print): "drop" leaves
+   *  it out (wires, paint on the road, scatter), "figure" only goes in when the
+   *  print dialog includes people and bicycles. Unset: printed from its print model. */
+  print?: "drop" | "figure";
   tags: string[];
 }
 
@@ -340,6 +344,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "powerLine",
     label: "Power Line",
     category: "Infrastructure",
+    print: "drop",
     icon: Cable,
     component: PowerLine,
     defaultScale: [1, 1, 1],
@@ -478,6 +483,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "crosswalk",
     label: "Crosswalk",
     category: "Street",
+    print: "drop",
     icon: Footprints,
     component: RoadMarking,
     defaultScale: [1, 1, 1],
@@ -490,6 +496,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "stopLine",
     label: "Stop Line",
     category: "Street",
+    print: "drop",
     icon: OctagonX,
     component: RoadMarking,
     defaultScale: [1, 1, 1],
@@ -502,6 +509,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "roadLine",
     label: "Road Line",
     category: "Street",
+    print: "drop",
     icon: Minus,
     component: RoadMarking,
     defaultScale: [1, 1, 1],
@@ -515,6 +523,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "parkingBay",
     label: "Parking Bay",
     category: "Street",
+    print: "drop",
     icon: SquareParking,
     component: RoadMarking,
     defaultScale: [1, 1, 1],
@@ -708,6 +717,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "scatter",
     label: "Scatter",
     category: "Nature",
+    print: "drop",
     icon: Sparkles,
     component: ScatterLayer,
     defaultScale: [1, 1, 1],
@@ -743,6 +753,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "bicycle",
     label: "Bicycle",
     category: "Props",
+    print: "figure",
     icon: Bike,
     modelUrl: "/models/props/prop_bicycle_01.glb",
     defaultScale: [1, 1, 1],
@@ -826,6 +837,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "pedestrian",
     label: "Pedestrian",
     category: "People",
+    print: "figure",
     icon: PersonStanding,
     modelUrl: "/models/people/people_pedestrian_01.glb",
     defaultScale: [1, 1, 1],
@@ -837,6 +849,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "shopkeeper",
     label: "Shopkeeper",
     category: "People",
+    print: "figure",
     icon: ChefHat,
     modelUrl: "/models/people/people_shopkeeper_01.glb",
     defaultScale: [1, 1, 1],
@@ -848,6 +861,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "student",
     label: "Schoolchild",
     category: "People",
+    print: "figure",
     icon: Backpack,
     modelUrl: "/models/people/people_student_01.glb",
     defaultScale: [1, 1, 1],
@@ -859,6 +873,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "walker",
     label: "Walker",
     category: "People",
+    print: "figure",
     icon: ShoppingBag,
     modelUrl: "/models/people/people_walker_01.glb",
     defaultScale: [1, 1, 1],
@@ -870,6 +885,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "sittingFigure",
     label: "Sitting Person",
     category: "People",
+    print: "figure",
     icon: Coffee,
     modelUrl: "/models/people/people_sitting_01.glb",
     defaultScale: [1, 1, 1],
@@ -881,6 +897,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "cyclist",
     label: "Cyclist",
     category: "People",
+    print: "figure",
     icon: Bike,
     modelUrl: "/models/people/people_cyclist_01.glb",
     defaultScale: [1, 1, 1],
@@ -892,6 +909,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "umbrellaFigure",
     label: "Umbrella Walker",
     category: "People",
+    print: "figure",
     icon: Umbrella,
     modelUrl: "/models/people/people_umbrella_01.glb",
     defaultScale: [1, 1, 1],
@@ -903,6 +921,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "elder",
     label: "Elder with Cart",
     category: "People",
+    print: "figure",
     icon: Accessibility,
     modelUrl: "/models/people/people_elder_01.glb",
     defaultScale: [1, 1, 1],
@@ -914,6 +933,7 @@ export const ASSET_REGISTRY: Record<DioramaObjectType, AssetDefinition> = {
     type: "cat",
     label: "Cat",
     category: "People",
+    print: "figure",
     icon: Cat,
     modelUrl: "/models/people/animal_cat_01.glb",
     defaultScale: [1, 1, 1],

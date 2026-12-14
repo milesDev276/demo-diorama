@@ -14,8 +14,10 @@ import {
   Loader2,
   Circle,
   AlertTriangle,
+  Printer,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { PrintDialog } from "../print/PrintDialog";
 import { useDioramaStore } from "../store/dioramaStore";
 import type { SaveStatus } from "../types/diorama.types";
 
@@ -89,6 +91,7 @@ export function EditorToolbar({
   const exportScene = useDioramaStore((s) => s.exportScene);
 
   const [isEditingName, setIsEditingName] = useState(false);
+  const [isPrintOpen, setIsPrintOpen] = useState(false);
   const [draftName, setDraftName] = useState(sceneName);
 
   const startEditing = () => {
@@ -173,8 +176,10 @@ export function EditorToolbar({
             <ToolbarAction onClick={onRequestNewScene} icon={FilePlus} label="New" />
             <ToolbarAction onClick={onImportClick} icon={Upload} label="Import" />
             <ToolbarAction onClick={exportScene} icon={Download} label="Export" />
+            <ToolbarAction onClick={() => setIsPrintOpen(true)} icon={Printer} label="Print file" />
           </>
         )}
+        <PrintDialog open={isPrintOpen && !isPreview} onClose={() => setIsPrintOpen(false)} />
         <button
           type="button"
           onClick={onTogglePreview}

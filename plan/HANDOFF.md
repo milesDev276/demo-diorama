@@ -1,4 +1,4 @@
-# Handoff — Hero Diorama Work (as of 2026-11-10, after Stage 25)
+# Handoff — Hero Diorama Work (as of 2026-12-14, after Stage 26)
 
 Read this first when picking up the work. It summarizes where things
 stand, what was decided and why, how to run and verify things, and what
@@ -37,17 +37,18 @@ comes next. Details live in the linked plan files.
 | Stage 22: a library that folds (folding sections, search counts, Recent, sticky headers) | Done | `main` (PR #25) |
 | Stage 23: coming back (thumbnails that wait for models and frame the whole diorama; Continue and your dioramas on the home page) | Done | `main` (PR #26) |
 | Stage 24: more buildings (workshop, old shop, Apartment Block 4F and Narrow Building 4F presets, the Old Shopping Street starter) | Done | `main` (PR #27) |
-| Stage 25: more buildings, part two (garage house, coin laundry, machiya shop) | Implemented; PR open | branch `stage25-more-buildings` |
+| Stage 25: more buildings, part two (garage house, coin laundry, machiya shop) | Done | `main` (PR #28) |
+| Stage 26: print export, one piece (Blender print models, the Print file dialog, STL and 3MF) | Implemented; PR open | branch `stage26-print-export` |
 
 Stage 7 was the last stage of the original roadmap; Stages 8 to 16 were added
 at the user's request. Stage 17 followed
 [Product-Roadmap.md](Product-Roadmap.md). The roadmap's backend stages are
 paused (2026-11-02, §7), so Stage 18 is a UI stage: the editor layout.
 
-**`main` holds Stages 0-24** (last merge: PR #27, `d986ef2`). Stage 25 is on
-`stage25-more-buildings`.
+**`main` holds Stages 0-25** (last merge: PR #28, `e542286`). Stage 26 is on
+`stage26-print-export`.
 
-**Immediate next action:** review and merge Stage 25's PR (§8). The
+**Immediate next action:** review and merge Stage 26's PR (§8). The
 GitHub CLI is installed at `C:\Program Files\GitHub CLI\gh.exe` but is not
 on the Bash PATH: call it by its full path. Then ask the user for the next
 UI stage (§7).
@@ -673,6 +674,10 @@ node scripts/capture-template.mjs [--hero]
 # Exits non-zero if an asset is over its triangle budget or over 3 draw calls.
 "<blender.exe>" --background --factory-startup --python art/blender/build.py -- prop_vending_machine_01
 
+# Blender: print models (geometry only → public/models/print/<category>/, audit → art/print_audit.json).
+# Rebuild an asset's print model whenever its script changes (plan/Stage-26-Implementation.md D2).
+"<blender.exe>" --background --factory-startup --python art/blender/build.py -- --print all
+
 # Blender: hero blockout (GLB → public/models/_dev/, previews → art/previews/)
 "<blender.exe>" --background --factory-startup --python art/blender/blockout/hero_blockout.py
 ```
@@ -935,8 +940,26 @@ node scripts/capture-template.mjs [--hero]
 
 ## 7. Next
 
-The roadmap's seven stages and Stages 8 to 25 are implemented; Stage 25 is
+The roadmap's seven stages and Stages 8 to 26 are implemented; Stage 26 is
 on its branch, not merged yet.
+
+**Print first (user decision, 2026-12-14):** after Stage 25 the user felt
+the work had become a loop of adding assets and asked for a step up. Of
+print export, putting the app online and the backend, they took print
+export (the roadmap's first print stage, moved ahead of the backend). They
+are new to 3D printing and find resin dear: the defaults are a basic FDM
+printer in PLA at 1:120, STL, no figures ([Stage-26](Stage-26-Implementation.md)
+§5). In the app the poles and wires stay; only the print drops the wires.
+They will decide further once there are real numbers (a slicer, a quote,
+a test print).
+
+* **Open from Stage 26:** not tried in the user's own browser; no slicer
+  run and no print made. Candidates: the print kit (parts printed
+  separately), decals for signs and road paint, a print preview in the
+  dialog, a scale picked from the bed size, splitting a base larger than a
+  bed. The Night Laundry starter (a fifth starter at night in winter with
+  the garage house, the coin laundry and the Apartment Block 4F) was
+  planned and set aside for print export.
 
 **Backend paused, UI first (user decision, 2026-11-02):** after asking on
 2026-10-20 for the backend to be its own repository (which the user
