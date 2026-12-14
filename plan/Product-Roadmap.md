@@ -207,8 +207,9 @@ table above is the current numbering.
 > resin dear) instead of resin at 1:150. The kit and the color stages keep
 > their content and are renumbered when they start.
 
-The print stages need no backend and could move earlier if the user asks;
-they come after Stage 23 because the user chose backend first. They come
+The print stages need no backend and could move earlier if the user asks
+(the first one did, as Stage 26); the kit and color stages wait until after
+the community stages (32) because the user chose backend first. They come
 before launch so that the public product ships with print export, which is
 what sets it apart.
 

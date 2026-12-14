@@ -39,21 +39,21 @@ comes next. Details live in the linked plan files.
 | Stage 24: more buildings (workshop, old shop, Apartment Block 4F and Narrow Building 4F presets, the Old Shopping Street starter) | Done | `main` (PR #27) |
 | Stage 25: more buildings, part two (garage house, coin laundry, machiya shop) | Done | `main` (PR #28) |
 | Stage 26: print export, one piece (Blender print models, the Print file dialog, STL and 3MF) | Done | `main` (PR #29) |
-| Stage 27: backend foundation in its own repository (Fastify, PostgreSQL in Docker, Drizzle, tests, CI) | Done; this repo's docs on a PR | `D:\diorama-api` (GitHub `diorama-api`, `main`); docs: branch `stage27-backend-foundation` |
+| Stage 27: backend foundation in its own repository (Fastify, PostgreSQL in Docker, Drizzle, tests, CI) | Done | code: `D:\diorama-api` (GitHub `diorama-api`, `main`); docs: `main` (PR #30) |
 
 Stage 7 was the last stage of the original roadmap; Stages 8 to 16 were added
 at the user's request. Stage 17 followed
 [Product-Roadmap.md](Product-Roadmap.md). The roadmap's backend stages are
 paused (2026-11-02, §7), so Stage 18 is a UI stage: the editor layout.
 
-**`main` holds Stages 0-26** (last merge: PR #29, `ae4b49f`). Stage 27's
-docs are on `stage27-backend-foundation`; its code is in the separate
-repository `D:\diorama-api`.
+**`main` holds Stages 0-27** (last merge: PR #30, Stage 27's docs); Stage
+27's code is in the separate repository `D:\diorama-api`.
 
-**Immediate next action:** merge Stage 27's docs PR if it is still open
-(§8). The GitHub CLI is installed at `C:\Program Files\GitHub CLI\gh.exe`
-but is not on the Bash PATH: call it by its full path. Then ask the user
-for the next stage (§7): Stage 28, accounts, is next on the backend track.
+**Immediate next action:** ask the user for the next stage (§7). The GitHub CLI is installed at `C:\Program Files\GitHub CLI\gh.exe`
+is not on the Bash PATH: call it by its full path; if `git push` hangs
+(a sign-in prompt), push with
+`-c credential.helper= -c "credential.helper=!'/c/Program Files/GitHub CLI/gh.exe' auth git-credential"`.
+Stage 28, accounts, is next on the backend track.
 One branch per stage; cut the next branch from an up-to-date `main`
 (`git fetch`, then fast-forward).
 (For Stages 6 to 14 the user handed every decision
