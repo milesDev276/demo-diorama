@@ -60,6 +60,9 @@ export const DIORAMA_OBJECT_TYPES = [
   "cat",
   "workshop",
   "oldShop",
+  "garageHouse",
+  "laundromat",
+  "machiyaShop",
 ] as const;
 
 export type DioramaObjectType = (typeof DIORAMA_OBJECT_TYPES)[number];

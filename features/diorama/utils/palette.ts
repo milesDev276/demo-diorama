@@ -51,6 +51,11 @@ export const DIORAMA_COLORS = {
   copperGreen: "#6f9586",
   mortarFront: "#d6cdb9",
   workFloor: "#8d8c86",
+  // Garage house, coin laundry, machiya (Stage 25)
+  roofGalvalume: "#5d6266",
+  laundryWhite: "#eceeea",
+  latticeWood: "#57392b",
+  norenIndigo: "#2e3d59",
 
   // Street
   asphalt: "#55575a",
